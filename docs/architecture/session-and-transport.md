@@ -2,7 +2,7 @@
 
 **Status: Draft** · [Architecture overview](README.md)
 
-This draft describes the browser battle connection, authoritative updates, recovery, and single-tab control. It follows the runtime-flow style used in the RobotDispatcher architecture docs: show a concrete sequence, state the UI behavior, then list unresolved decisions. The product and lifecycle decisions come from [Part 3](../reports/2026-11-29_10-35-50_part-03-product-and-architecture-workshop.md); transport constraints and audit findings come from [Part 1](../reports/2026-11-29_02-41-41_part-01-battle-transport-audit.md). These are design recommendations, not a claim that the proposed stream and session behavior already exist.
+This draft describes the browser battle connection, authoritative updates, recovery, and single-tab control. The product and lifecycle decisions come from [Part 3](../reports/2026-11-29_10-35-50_part-03-product-and-architecture-workshop.md); transport constraints and audit findings come from [Part 1](../reports/2026-11-29_02-41-41_part-01-battle-transport-audit.md). These are design recommendations, not a claim that the proposed stream and session behavior already exist.
 
 ## Browser transport contract
 
@@ -105,7 +105,6 @@ Backend acceptance, lifecycle transitions, and deadline comparisons use an autho
 
 Tentative repeated-disconnect policy: if the connection drops during the post-return prompt, keep the existing absolute resume deadline; a second disconnect after ten seconds leaves twenty seconds. Confirm during implementation. Also unresolved are the offline timer anchor, silent-disconnect detection, prompt/interruption scheduling mechanism, exact inactivity reset operations, cross-instance clock-skew handling, and precise display latency correction. A conditional write using a single authoritative time source is a proposal. These choices must not make snapshot reads or stream subscriptions count as player activity.
 
-The RobotDispatcher docs provide useful implementation patterns, not behavior to copy blindly: their runtime-flow pages pair Mermaid sequence diagrams with prose about bootstrap, cursors, replay/resync and visible connection states; their connection monitor names state transitions and retry thresholds explicitly; their simulation page separates business time from technical time. For this game, use those patterns to make cursor recovery and clock ownership explicit, while keeping combat cooldowns and session deadlines as separate server rules. Do not import RobotDispatcher's SSE protocol or retry intervals into the RPG design.
 
 ## Delivery boundaries and open points
 

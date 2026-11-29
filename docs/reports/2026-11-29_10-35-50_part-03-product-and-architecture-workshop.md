@@ -21,7 +21,7 @@ This report records the workshop decisions and the remaining implementation ques
 - The user's browser transport starting point is unary gRPC-Web commands with a server stream of committed events. Evaluate browser-to-server streaming separately if a specific mechanic needs it. A snapshot and stream cursor are recovery proposals from Part 1.
 - A server event stream is required for the first release. The browser subscribes once and receives battle updates, including the inactivity prompt and final interruption without polling. The official gRPC-Web JavaScript client supports server streaming in `grpcwebtext` mode.
 - The stream reads committed battle changes from durable storage in per-battle sequence order. Notifications can wake the stream promptly, and a periodic server-side catch-up check recovers lost notifications. Return the covered sequence with a fresh snapshot so live delivery can continue after it without a gap or duplicate application.
-- The workshop may compare local reference projects when an agreed gameplay problem calls for a pattern.
+- The workshop ties each proposed pattern to a gameplay scenario.
 - The existing entry flow matches the intended experience: sign in, choose a hero and map, fight an NPC, and see the result.
 - Allow resume for player-versus-NPC combat. The user considered dropping resume and chose to keep it for NPC encounters. For any future player-versus-player combat, resume is disallowed. NPC reconnect and offline interruption behavior is specified in this report; any future PvP disconnect outcome remains open.
 - Use the accounting archetype as a lens for combat history so players or operators can trace how an outcome arose. The required history queries and data granularity remain open.

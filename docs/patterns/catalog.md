@@ -1,8 +1,10 @@
 # Pattern catalog
 
-**Status: Draft.** The first table applies to the agreed base release. Type shapes are proposals. The second table identifies the gameplay trigger for each later pattern. [Ownership map](../architecture/context-map.md) · [Code walkthrough and comparative sources](README.md)
+**Status: Draft.** The first table applies to the agreed base release. Type shapes are proposals. The second table identifies the gameplay trigger for each later pattern. [Ownership map](../architecture/context-map.md) · [Code walkthrough](README.md)
 
 ## Base release
+
+For implementation examples see the [combat recipes](combat-examples.md) and [world and economy recipes](world-examples.md). The latter also covers Party and Plan versus Execution as exploratory models.
 
 | Pattern | How to shape the code | First check |
 |---|---|---|

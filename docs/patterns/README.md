@@ -6,6 +6,8 @@ Start with the player action in the task. For the first slice, a hero hits one s
 
 ## Trace one attack before changing it
 
+Start with the [C# examples for combat and shared building blocks](combat-examples.md) or the [C# examples for items, trade and progression graphs](world-examples.md). Each example includes a boundary case to test. The [catalog](catalog.md) identifies release scope.
+
 For model placement, consult the [context map](../architecture/context-map.md). For current and future mechanics, use the [pattern catalog](catalog.md).
 
 1. Follow the browser request from [BattleService.js](../../src/RPG_GAME.UI/src/services/BattleService.js) to the [gRPC service](../../src/RPG_GAME.Infrastructure/Grpc/Services/BattleService.cs). The current browser uses a unary result to update local actors.
@@ -17,19 +19,10 @@ For model placement, consult the [context map](../architecture/context-map.md). 
 | Player scenario | Pattern and owner | What the implementation must preserve |
 |---|---|---|
 | A catalog edit changes an NPC's base HP during a fight. | **Catalog** supplies definitions. Battle pins their revision or effective values at start. | Remaining NPCs keep their starting stats. A later encounter can use the edited definition. See [HeroAssign](../../src/RPG_GAME.Core/Entities/Players/HeroAssign.cs) and [EnemyAssign](../../src/RPG_GAME.Core/Entities/Maps/EnemyAssign.cs). |
-| A player clicks a skill while it is cooling down. | **Rules** evaluates the pinned policy, current encounter level and server time. Battle owns readiness. | Reject the attempt without queuing a move. Vue displays the remaining duration. Gradebook's policy definitions and default resolution are useful for configuring the shared interval and individual skill cooldowns. |
+| A player clicks a skill while it is cooling down. | **Rules** evaluates the pinned policy, current encounter level and server time. Battle owns readiness. | Reject the attempt without queuing a move. Vue displays the remaining duration. Use typed policy definitions and default resolution for the shared interval and individual skill cooldowns. |
 | One attack produces damage in both directions. | **Accounting** records actual effects in exchange order. Battle owns the combat history. | If the hero starts at 30 HP and takes 5 damage, the hero's entry is −5 and the resulting HP is 25. Correlate both actors' entries to the exchange. Sum changes per actor. The two damage amounts can differ. |
 | Two distinct commands reach a ready battle together. | **Conditional write and command identity** protect the exchange. The application coordinates persistence. | First eligible commit wins. Persist HP, effects, cooldown and command outcome atomically. A duplicate of the winning command returns its saved result. Publish only after commit. |
 | A second tab tries to take control. | **Availability** models exclusive control of a battle. Session control owns the current holder and reservation deadline. | Check ownership and expiry on the server when the player explicitly takes control. Reject stale commands. An expiring control session and an interrupted battle have separate deadlines. |
-
-## Reference implementations
-
-| Source to inspect | What transfers to RPG |
-|---|---|
-| Gradebook, revision `c4184a1`, file `backend/src/main/java/pl/lms/gradebook/organization/internal/domain/policy/OrganizationPolicies.java` | Typed configuration, default resolution and replacement of a policy value. RPG additionally needs a durable record of the settings in force at battle start. |
-| ArchetypesCourse, revision `9a7872f`, file `accounting/src/main/java/com/softwarearchetypes/accounting/Entry.java` | Entries share a transaction identity. Carry this idea into compact HP and XP effects. Money, accounts and balanced postings can wait for an actual transfer mechanic. [Course examples mapped to RPG](../reports/2026-11-29_02-49-51_part-02-domain-archetypes.md) |
-| [ECommerceApp StockItem](https://github.com/kwojtasinski-repo/ECommerceApp/blob/9c52532/ECommerceApp.Domain/Inventory/Availability/StockItem.cs) | A domain operation validates, changes state and returns a typed effect. Its row version illustrates the need for a persistence check. In MongoDB, enforce the expected battle version when writing. |
-| [DomainDrivers AvailabilityFacade](https://github.com/DomainDrivers/dd-csharp/blob/22ba4d7/DomainDrivers.SmartSchedule/Availability/AvailabilityFacade.cs) | A requester, an injected clock and a transaction boundary make exclusive allocation explicit. Use that structure for control takeover. The course's calendar slots solve a different scheduling problem. |
 
 ## Verify the first slice
 

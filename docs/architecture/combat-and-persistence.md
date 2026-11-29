@@ -90,10 +90,9 @@ The accounting archetype contributes attributable, ordered facts that let an out
 Reference evidence reviewed for this design:
 
 - [Part 1 — Battle transport and persistence audit](../reports/2026-11-29_02-41-41_part-01-battle-transport-audit.md): unary command plus server stream and snapshot recovery, authorization, idempotency, versioning, and current separate writes.
-- [Part 2 — Domain archetypes](../reports/2026-11-29_02-49-51_part-02-domain-archetypes.md): Product/Catalog, Rules, and Accounting application to the RPG; source code links and review notes for ArchetypesCourse and RobotDispatcher.
+- [Part 2 — Domain archetypes](../reports/2026-11-29_02-49-51_part-02-domain-archetypes.md): Product/Catalog, Rules, and Accounting application to the RPG; links to the current RPG model.
 - [Part 3 — Product and architecture workshop](../reports/2026-11-29_10-35-50_part-03-product-and-architecture-workshop.md): decisions and remaining questions captured above.
 - Current implementation evidence: [BattleManager](../../src/RPG_GAME.Application/Managers/BattleManager.cs), [AddBattleEventHandler](../../src/RPG_GAME.Application/Commands/Battles/Handlers/AddBattleEventHandler.cs), [battle.proto](../../src/RPG_GAME.Infrastructure/Grpc/Protos/battle.proto), and [BattleService.js](../../src/RPG_GAME.UI/src/services/BattleService.js).
-- Local archetype examples reviewed: `C:/Projekty/ArchetypesCourse/product` (`CatalogEntry` / `ProductType`), `rules`, and `accounting` (`Entry`). See also the mapped references in Part 2. Gradebook docs were reviewed for architecture documentation organization and decision/status conventions; they are a documentation pattern reference, not a domain source.
 
 ## Delivery order
 

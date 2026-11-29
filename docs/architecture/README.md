@@ -36,7 +36,6 @@ The boxes describe responsibilities within the application. Deployment boundarie
 
 ## Research and implementation checks
 
-- ECommerceApp uses the repository README to connect application features with visual examples. Here the overview connects one player journey to focused design documents and executable-style examples. [ECommerceApp](https://github.com/kwojtasinski-repo/ECommerceApp)
 - The official JavaScript gRPC-Web client supports unary requests and server streams in text mode. Validate that two separately committed events reach Vue through the intended proxy before the stream ends. [gRPC-Web streaming support](https://github.com/grpc/grpc-web#streaming-support)
 - Verify a transaction-capable MongoDB topology before settlement work. Measure transaction duration, write conflicts and retries across simultaneous independent battles. Keep network delivery outside the transaction. [MongoDB production considerations](https://www.mongodb.com/docs/manual/core/transactions-production-consideration/)
 
