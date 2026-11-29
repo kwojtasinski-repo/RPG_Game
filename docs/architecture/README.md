@@ -32,6 +32,8 @@ The boxes describe responsibilities within the application. Deployment boundarie
 
 | Design question | Detailed draft |
 |---|---|
+| How does Canvas render committed effects, and what happens when the network or database fails? | [Graphs and resilience](../patterns/vue-graphs-and-resilience.md) |
+| How does Vue use the same patterns while the server owns durable decisions? | [Vue and server responsibilities](../patterns/vue-and-server.md) |
 | How do the components collaborate, scale across battles and isolate future changes? | [Application composition](application-composition.md) |
 | What does a hero own, how do world rules constrain heroes and NPCs, and how does a kill become progression? | [Characters, world rules and progression](game-domain.md) |
 | What owns encounter HP, skill readiness, progression and history? What must commit together? | [Combat and persistence](combat-and-persistence.md) |

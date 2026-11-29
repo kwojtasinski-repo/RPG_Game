@@ -10,6 +10,8 @@ Start with the player action in the task. For the first slice, a hero hits one s
 
 ## Trace one attack before changing it
 
+For UI work, see [Applying RPG patterns in Vue and on the server](vue-and-server.md) for existing frontend entry points, responsibility boundaries and a refresh example.
+
 For the application perspective, follow [one command across the components](../architecture/application-composition.md). It connects archetype ownership to transaction scope, scaling and the cost of changing a mechanic.
 
 ### Worked implementation recipes
