@@ -1,6 +1,8 @@
 # RPG GAME
 > Simple RPG game application
 
+The web application grew out of the console game described below. Start with the [documentation index](docs/README.md) for its architecture, domain model and patterns.
+
 ## Table of contents
 * [General info](#general-info)
 * [Technologies](#technologies)

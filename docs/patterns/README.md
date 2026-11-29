@@ -6,6 +6,8 @@ Start with the player action in the task. For the first slice, a hero hits one s
 
 ## Trace one attack before changing it
 
+For model placement, consult the [context map](../architecture/context-map.md). For current and future mechanics, use the [pattern catalog](catalog.md).
+
 1. Follow the browser request from [BattleService.js](../../src/RPG_GAME.UI/src/services/BattleService.js) to the [gRPC service](../../src/RPG_GAME.Infrastructure/Grpc/Services/BattleService.cs). The current browser uses a unary result to update local actors.
 2. Read the [attack handler](../../src/RPG_GAME.Application/Commands/Battles/Handlers/AddBattleEventHandler.cs) together with [BattleManager](../../src/RPG_GAME.Application/Managers/BattleManager.cs). The manager already writes current combat state while resolving a strike. The handler then writes the event, battle and, on victory, player profile separately. Moving only the handler's writes into a transaction would leave the manager's write outside it unless it also participates.
 3. Compare that path with [combat and persistence](../architecture/combat-and-persistence.md) and [session and transport](../architecture/session-and-transport.md). In the target flow, the application accepts a command from the controlling session, commits its effects, and feeds Vue from committed state. Names for new commands, storage schemas and the test harness remain implementation choices.

@@ -6,6 +6,12 @@ The base release follows one character through a private NPC encounter. The play
 
 ## Target design
 
+### Current application and stack
+
+Players sign in, choose a hero and map, and fight map enemies on a Canvas. Vue 3, Vue Router and Vuex manage screens and in-memory state. Axios retrieves profile and map data over HTTP. Generated gRPC-Web clients call unary battle RPCs. The ASP.NET Core API targets .NET 6, dispatches work to the C# application layer and persists battle, event and player documents through MongoDB repositories. Resume and history screens are partial. The diagram below describes the proposed committed event stream. [UI dependencies](../../src/RPG_GAME.UI/package.json) · [API project](../../src/RPG_GAME.Api/RPG_GAME.Api.csproj) · [Source audit](../reports/2026-11-29_02-41-41_part-01-battle-transport-audit.md)
+
+Use the [context map](context-map.md) for domain ownership and cross-context writes, and the [pattern catalog](../patterns/catalog.md) for implementation sketches and future mechanics.
+
 ```mermaid
 flowchart LR
     UI[Vue and Canvas] -->|Unary intent| API[gRPC-Web]
