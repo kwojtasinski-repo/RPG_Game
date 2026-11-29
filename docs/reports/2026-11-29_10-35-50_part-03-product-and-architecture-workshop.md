@@ -1,8 +1,10 @@
 # Part 3 — Product and architecture workshop
 
-**Status:** Draft  
+**Status:** Final workshop record
 **Started:** 2026-11-29 10:35:50 (Europe/Warsaw)  
 **Source baseline:** `858363faf44d32932df4ce36ee6f1a285c515fd1`. Static review. Runtime behavior was not exercised.
+
+This report records the workshop decisions and the remaining implementation questions. The workshop is complete; open items below are follow-up decisions, not blockers to this record.
 
 ## Current game
 
@@ -21,11 +23,11 @@
 - The stream reads committed battle changes from durable storage in per-battle sequence order. Notifications can wake the stream promptly, and a periodic server-side catch-up check recovers lost notifications. Return the covered sequence with a fresh snapshot so live delivery can continue after it without a gap or duplicate application.
 - The workshop may compare local reference projects when an agreed gameplay problem calls for a pattern.
 - The existing entry flow matches the intended experience: sign in, choose a hero and map, fight an NPC, and see the result.
-- Allow resume for player-versus-NPC combat. The user considered dropping resume and chose to keep it for NPC encounters. For any future player-versus-player combat, resume is disallowed. The NPC offline behavior and any future PvP disconnect outcome remain open.
+- Allow resume for player-versus-NPC combat. The user considered dropping resume and chose to keep it for NPC encounters. For any future player-versus-player combat, resume is disallowed. NPC reconnect and offline interruption behavior is specified in this report; any future PvP disconnect outcome remains open.
 - Use the accounting archetype as a lens for combat history so players or operators can trace how an outcome arose. The required history queries and data granularity remain open.
 - Prioritize responsive combat. Map traversal is outside the current design focus. The proposed graph represents player and NPC abilities and their restrictions, such as prerequisites or follow-up actions.
 - For the first release, the NPC waits for the player and responds within the same exchange if it survives. Record individual effects in order and commit the exchange as a unit.
-- After 30 seconds of inactivity, the server recognizes an awaiting-continuation state and Vue displays a prompt. A valid attack within the following 15 seconds confirms continuation, resolves the exchange, and resets inactivity in one transition. This supersedes the proposed mandatory Continue button that would block attacks. If the deadline expires, close the encounter as interrupted with no XP award or post-battle healing or fractional HP adjustment. Resume applies before interruption.
+- During an active connection, 30 seconds without an accepted action starts the awaiting-continuation prompt; an attack in the following 15 seconds confirms continuation, resolves the exchange, and resets inactivity in one transition. A mandatory Continue button is not required. If this ordinary prompt expires, interrupt the encounter with no XP award or post-battle healing or fractional HP adjustment. Resume behavior after a detected disconnect follows the separate session policy below.
 - Refreshing or reopening an encounter preserves its inactivity deadline. For example, reopening at second 40 leaves about five seconds to act. A player can start a new encounter after interruption. Revisit special handling of internet connection problems later.
 - The ordinary inactivity delay and continuation window are separately configurable in server-side Rules. Their initial values are 30 seconds and 15 seconds. They follow the timing configuration pinned at battle start.
 - Allow a small latency tolerance at the end of the inactivity window. This revises the strict 45-second cutoff proposal. The tolerance percentage, its base and any cap are open. Proposal: derive a bounded grace period from the 15-second continuation window and measure receipt with the server clock. Final interruption occurs after grace expires, so an accepted attack never reopens a finalized encounter. Client timestamps alone cannot establish when an attack was sent.
@@ -61,6 +63,10 @@
 
 - Ship Polish and English in the base release. After takeover, a superseded tab shows a localized loss-of-control message and current session status instead of stale battle HP. gRPC returns stable status and reason codes with structured data; Vue renders the translated player-facing messages. Use English by default and as the fallback. Store the player's explicit choice in a browser cookie and reuse it on later visits. This supersedes the proposal to detect the browser language on first visit.
 
+- Calculate NPC combat stats using the player's level at encounter start and keep those stats for all NPCs in that encounter. An in-encounter level-up immediately unlocks eligible skills without rescaling the remaining NPCs. New encounters scale to the player's then-current level. This deliberately differs from the current manager's in-encounter recalculation path.
+
+### Delivery plan
+
 The user approved these four delivery stages for the base release:
 
 1. Base attack, NPC counterattack, atomic exchange and cooldown persistence, committed gRPC-Web stream, and refresh recovery.
@@ -84,7 +90,7 @@ The user approved these four delivery stages for the base release:
 
 The initial focus is the existing player-versus-NPC path, one attack, and resume. Treat a private encounter as the working assumption until shared mechanics are clarified. Inventory is expected in the product, with its release timing open. Progression exists in the current path, with future XP and level rules open.
 
-## Proposals and later candidates
+## Agreed architecture direction and later candidates
 
 - Agreed first vertical slice: Vue submits a base attack via unary gRPC-Web. The server resolves the attack and counterattack, atomically saves the exchange and cooldown, and streams the committed result to Vue. Refresh restores the same combat HP and server-calculated remaining cooldown. Terminal settlement and profile XP changes are follow-up slices.
 - For concurrent distinct attack commands from the controlling session, the first eligible command to commit atomically wins. Basic attacks and skills have equal priority. This avoids introducing a separate per-battle arrival queue. Receipt order is not guaranteed. A competing attack or skill cannot replace the accepted action or bypass the common cooldown. A duplicate command ID still returns the original outcome.
@@ -99,9 +105,9 @@ The initial focus is the existing player-versus-NPC path, one attack, and resume
 - Inventory owns item holdings when the first item mechanic appears. Correlate item movements and combat effects when one action changes both. Pricing and ordering in the commercial sense become relevant when a purchase or another multistep fulfillment flow appears. Battle action order is an independent concern and can use a per-battle sequence.
 - Later ideas: use a graph for ability relationships once multiple abilities and restrictions justify it. Keep ability definitions in the catalog and live eligibility in combat rules. A tutorial could simulate possible actions from a battle snapshot. Introduce a simulation time step only if time affects decisions, such as cooldowns or timed effects.
 
-## Open questions and resume point
+## Open questions and implementation follow-ups
 
-The controlling session has a short, configurable reconnect window after the server detects stream loss. During that window the same session can recover control, and another session must wait. After expiry, a second tab acquires control only after the player explicitly selects Take control and the server confirms that the battle is still resumable. Expiry alone does not open the battle in the second tab. The server records stream loss, successful reconnect, expiry, and takeover as session lifecycle events. Stream loss alone does not end the battle. For a session the server determines is inactive, allow up to five minutes before ending the battle as interrupted. This revises the earlier proposal that the ordinary 45-second inactivity deadline always wins. The short reservation for control and the five-minute battle deadline serve separate purposes. Start and reset semantics for the longer deadline remain open.
+The controlling session has a short, configurable reconnect window after the server detects stream loss. During that window the same session can recover control, and another session must wait. After expiry, a second tab acquires control only after the player explicitly selects Take control and the server confirms that the battle is still resumable. Expiry alone does not open the battle in the second tab. The server records stream loss, successful reconnect, expiry, and takeover as session lifecycle events. Stream loss alone does not end the battle. While the session is considered inactive, a separate offline limit of up to five minutes governs interruption and takes precedence over the ordinary 30-second inactivity plus 15-second prompt. If the player is recognized as returned before the offline limit expires, the battle enters the post-reconnect prompt described below. The short reservation for control and the offline limit serve separate purposes. Start and reset semantics for the offline timer remain open. Interruption, whether caused by the ordinary prompt or offline limit, awards no XP and performs no post-battle HP adjustment.
 
 Use timing on both sides. Backend checks, transitions, and command acceptance use an authoritative clock. Vue uses server-reported durations and a local monotonic clock for responsive countdowns, and resynchronizes through `WatchBattle`, snapshots, or the proposed read-only `CheckSession`. Neither reading nor subscribing counts as an accepted attack. For multiple backend instances, choose how to ensure consistent deadline decisions despite clock skew. A single authoritative time source for the conditional write is a proposal.
 
@@ -111,18 +117,15 @@ An accepted attack during the post-reconnect prompt confirms resumption, resolve
 
 Tentative edge-case policy: if the connection drops again during the post-reconnect prompt, preserve the existing absolute resume deadline. Example: a second disconnect after 10 seconds leaves 20 seconds on the original 30-second window. Revisit if playtesting shows this is too strict.
 
-1. Tentative cancellation race policy: if the current encounter settles naturally before cancellation is accepted, preserve its result, show the settled outcome and XP, and let the player explicitly start the selected map afterward. The user expressed interest in this proposal. Final confirmation remains open.
-2. Implementation follow-up: choose the configured defeat penalty formula, including any level threshold and the base and rounding for a percentage. The settlement balances are agreed.
-2. Implementation follow-up: confirm repeated-disconnect behavior, the offline timer anchor, and detection of silent disconnects.
-2. Implementation follow-up: one shared continuation category is the tentative initial choice. Confirm it during implementation, along with the tolerance calculation, exact boundary, and any operations besides accepted attacks that reset inactivity.
-2. Choose how the server makes the prompt and interruption authoritative: explicit scheduled transitions or timestamp-derived state with a mechanism for timely stream delivery. Browser transport starts with unary commands plus a server event stream.
-3. Clarify whether any system outside the initial NPC encounter is shared with other players.
-4. Define remaining progression rules, inventory timing, required combat and movement history, write invariants, and acceptance scenarios for the first slice.
-5. Later, define warning and downgrade thresholds, reset behavior, and any additional behavioral inputs.
+1. Confirm the cancellation race behavior: if the encounter settles before cancellation is accepted, preserve and show its result and XP, then let the player explicitly start the selected map.
+2. Choose the configured defeat penalty formula, including any level threshold and percentage base and rounding. Settlement balances are agreed.
+3. Confirm repeated-disconnect behavior, the offline timer anchor, and detection of silent disconnects.
+4. Confirm the initial timing-tolerance category, calculation and boundary, and which accepted operations reset inactivity. Decide whether prompt and interruption transitions use scheduled work or timestamp-derived state plus timely stream delivery.
+5. Clarify whether any system outside the initial NPC encounter is shared with other players.
+6. Define remaining progression rules, inventory timing, required combat and movement history, write invariants, and acceptance scenarios for later slices.
+7. For the follow-up repeat-loss policy, define warning and downgrade thresholds, reset behavior, and any additional behavioral inputs.
 
-Remaining workshop block before finalization: delivery sequence and acceptance priorities. Detailed tuning and unresolved edge cases can remain open. Finalize only when the user explicitly ends the workshop.
-
-## Draft acceptance scenarios
+## Acceptance scenarios for the agreed progression behavior
 
 ```gherkin
 Feature: Persist and resume a player-versus-NPC exchange
@@ -161,10 +164,42 @@ Feature: Persist and resume a player-versus-NPC exchange
     When the hero loses the encounter
     Then the player's durable XP progress is 12 XP
     And the history records an 8 XP defeat penalty
+
+  Scenario: A recognized return starts a fresh resume prompt
+    Given the controlling session has disconnected
+    And the battle's five-minute offline limit has not expired
+    When the server recognizes that session's return
+    Then the battle remains resumable for a fresh 30-second prompt
+    And an accepted attack during the prompt confirms resumption and resolves the exchange
+    And the ordinary inactivity timer restarts
+
+  Scenario: Offline expiry interrupts the battle
+    Given the controlling session is inactive
+    When the five-minute offline limit expires without a recognized return
+    Then the server closes the battle as interrupted
+    And no XP or post-battle HP adjustment is applied
+    And a later return cannot reopen the battle
+
+  Scenario: Takeover requires an explicit request after session expiry
+    Given another tab owns the battle control session
+    And that session's reconnect reservation has expired
+    When the player selects Take control
+    And the server confirms that the battle is still resumable
+    Then the new tab receives control and a fresh authoritative snapshot
+    And the inactivity and cooldown deadlines are preserved
+    And requests from the old session are rejected
+
+  Scenario: Natural settlement wins a cancellation race
+    Given the player confirmed cancellation to start a different map
+    And the current encounter settles before cancellation is accepted
+    When the server processes the cancellation request
+    Then it preserves and displays the settled outcome and XP
+    And it does not automatically start the selected map
+    And the player may explicitly start that map afterward
 ```
 
 ## Background reports
 
 - [Part 1 — Battle transport and persistence audit](2026-11-29_02-41-41_part-01-battle-transport-audit.md)
 - [Part 2 — Domain archetypes](2026-11-29_02-49-51_part-02-domain-archetypes.md)
-- Calculate NPC combat stats using the player's level at encounter start and keep those stats for all NPCs in that encounter. An in-encounter level-up immediately unlocks eligible skills without rescaling the remaining NPCs. New encounters scale to the player's then-current level. This deliberately differs from the current manager's in-encounter recalculation path.
+- [Architecture documentation index](../architecture/README.md)
