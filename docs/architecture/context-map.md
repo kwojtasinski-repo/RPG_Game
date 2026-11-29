@@ -1,5 +1,7 @@
 # Bounded contexts and model ownership
 
+Read [Characters, world rules and progression](game-domain.md) for the player-facing meaning of these boundaries.
+
 **Status: Draft.** These logical boundaries fit the existing C# application. Type and operation names below are illustrative. Separate deployment and project layout are implementation decisions.
 
 ```mermaid

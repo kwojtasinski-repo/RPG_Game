@@ -31,13 +31,13 @@ sequenceDiagram
 
     B->>G: SubmitBattleCommand(commandId, expectedVersion, attack)
     G->>R: authenticate, authorize owner and control revision
-    R->>DB: validate version/readiness; commit attack, counter, effects and cooldown atomically
+    R->>DB: validate version/readiness, then commit attack, counter, effects and cooldown atomically
     DB-->>R: committed version and sequence
     R-->>G: command outcome
     G-->>B: accepted outcome (or stable rejection)
     DB-->>S: committed event notification
     S-->>B: ordered update(version, sequence, effects, HP, readiness)
-    Note over B: Apply only newer authoritative versions; animate presentation from committed effects
+    Note over B: Apply only newer authoritative versions, then animate presentation from committed effects
 
     Note over B: On refresh or lost response plus lost stream update
     B->>G: GetBattleSnapshot(battleId)
@@ -63,7 +63,7 @@ stateDiagram-v2
     ReconnectReserved --> Connected : same session reconnects in window
     ReconnectReserved --> SessionExpired : reconnect window expires
     SessionExpired --> TakeoverPending : another tab explicitly selects Take control
-    TakeoverPending --> Connected : server grants control; new revision and fresh snapshot
+    TakeoverPending --> Connected : server grants control, new revision and fresh snapshot
     TakeoverPending --> SessionExpired : not resumable or grant rejected
     Connected --> OfflineDeadline : server determines controller inactive
     ReconnectReserved --> OfflineDeadline : offline limit reached

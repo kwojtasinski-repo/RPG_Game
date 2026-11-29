@@ -32,6 +32,7 @@ The boxes describe responsibilities within the application. Deployment boundarie
 
 | Design question | Detailed draft |
 |---|---|
+| What does a hero own, how do world rules constrain heroes and NPCs, and how does a kill become progression? | [Characters, world rules and progression](game-domain.md) |
 | What owns encounter HP, skill readiness, progression and history? What must commit together? | [Combat and persistence](combat-and-persistence.md) |
 | Who controls the fight, which deadline applies, and what does a returning browser see? | [Sessions and transport](session-and-transport.md) |
 | Where should an implementation agent start, and which reference patterns fit the first attack? | [RPG pattern guide](../patterns/README.md) |
