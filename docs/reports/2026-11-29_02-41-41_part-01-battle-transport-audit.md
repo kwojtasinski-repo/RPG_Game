@@ -12,6 +12,12 @@ Keep gRPC as the primary transport. For the browser, use a unary `SubmitBattleCo
 
 The most important risks are authorization based on client-supplied identity, non-atomic multi-document battle updates, lack of command idempotency/version checks, and local UI state that can diverge from server state. The audit also found duplicated proto sources and generated code, .NET 6 target frameworks, a non-functional resume page, event-listener lifecycle leaks, and numeric/date/identifier mapping hazards.
 
+## Browser streaming support
+
+ASP.NET Core gRPC-Web supports server streaming over HTTP/1.1 and HTTP/2. The official JavaScript client supports streaming responses in `grpcwebtext` mode. This repository already enables the ASP.NET Core middleware and generates the Vue client with `options.format = 'text'`. Browser client streaming and bidirectional streaming remain unsupported, including over HTTP/2. Native gRPC supports both over HTTP/2. [ASP.NET Core gRPC-Web](https://learn.microsoft.com/en-us/aspnet/core/grpc/grpcweb) · [Official gRPC-Web JavaScript client](https://github.com/grpc/grpc-web#streaming-support) · [Server configuration](../../src/RPG_GAME.Infrastructure/Grpc/Extensions.cs) · [Generated browser client](../../src/RPG_GAME.UI/src/grpc-client/battle_grpc_web_pb.js)
+
+Protocol support and repository configuration were verified from documentation and source. The end-to-end check for the proposed `WatchBattle` is to open it in a real browser through the deployment proxy, trigger two events at different times, and verify each arrives before the RPC closes. This checks for proxy buffering along the actual request path.
+
 ## Current state
 
 ### Existing architecture
