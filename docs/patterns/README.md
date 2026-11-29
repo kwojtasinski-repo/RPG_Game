@@ -2,9 +2,26 @@
 
 **Status: Draft**
 
+For an application task, use [Choosing patterns for an application change](composing-patterns.md). It walks a skill through its owners, commit boundary and read side, then maps other tasks to the combinations they need.
+
+Start with [what the patterns buy us in play](gameplay-decisions.md). It follows a hero through a two-wolf encounter and explains which player or designer question each pattern answers. The recipes below translate those decisions into illustrative C#.
+
 Start with the player action in the task. For the first slice, a hero hits one surviving NPC, takes a counterattack, and refreshes the page. The player should see both resulting HP values and the remaining cooldown. The [workshop record](../reports/2026-11-29_10-35-50_part-03-product-and-architecture-workshop.md) owns the release scope and acceptance scenarios. The patterns below explain where to implement those decisions in this repository.
 
 ## Trace one attack before changing it
+
+For the application perspective, follow [one command across the components](../architecture/application-composition.md). It connects archetype ownership to transaction scope, scaling and the cost of changing a mechanic.
+
+### Worked implementation recipes
+
+Read these in order to trace one encounter, or start at the invariant your task changes. Each recipe explains the business reason, sketches C#, identifies a current entry point and supplies a concrete acceptance example.
+
+1. [Prepare a stable encounter](recipes/01-prepare.md)
+2. [Decide whether a skill may run](recipes/02-action.md)
+3. [Record what a hit actually changed](recipes/03-effects.md)
+4. [Settle earned levels and provisional XP](recipes/04-progress.md)
+5. [Commit one exchange and recover its result](recipes/05-commit.md)
+6. [Resume control and resume delivery](recipes/06-recover.md)
 
 Start with the [C# examples for combat and shared building blocks](combat-examples.md) or the [C# examples for items, trade and progression graphs](world-examples.md). Each example includes a boundary case to test. The [catalog](catalog.md) identifies release scope.
 

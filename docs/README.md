@@ -2,6 +2,7 @@
 
 | Reader's question | Start here |
 |---|---|
+| How should application components work together under concurrency and growth? | [Application composition](architecture/application-composition.md) |
 | How do character properties, skills, world rules and XP fit together? | [Game domain](architecture/game-domain.md) |
 | What does the web game do today and what powers it? | [Architecture overview](architecture/README.md) |
 | Where does a gameplay change belong? | [Bounded contexts and model ownership](architecture/context-map.md) |

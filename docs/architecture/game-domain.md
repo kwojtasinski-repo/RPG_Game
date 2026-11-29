@@ -4,6 +4,8 @@
 
 ## The same hero in three contexts
 
+For a worked encounter connecting these contexts to concrete player and designer decisions, see [what the patterns buy us in play](../patterns/gameplay-decisions.md).
+
 | Context and business question | Facts it owns | How those facts change |
 |---|---|---|
 | **Catalog and world configuration** — What can exist on this map? | Hero and NPC definitions, skill identities and effects, growth parameters, map roster, quantities and applicable balance settings. | A designer edits definitions for subsequent encounters. At preparation the application resolves a coherent set of values. |
