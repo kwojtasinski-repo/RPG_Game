@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { roles, skills } from './catalog.mjs';
+import { packagedSkills, roles, skills } from './catalog.mjs';
 import { parseHeader, progressPattern } from './tools/plan-header.mjs';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -78,6 +78,18 @@ export function check() {
     }
   }
   const guides = readdirSync(join(root, 'agents')).filter(name => name.endsWith('.md')).map(name => 'agents/' + name);
+  for (const { name, roots } of packagedSkills) {
+    for (const folder of roots) {
+      const file = folder + '/' + name + '/SKILL.md';
+      if (!existsSync(join(root, file))) {
+        errors.push('Missing ' + file);
+        continue;
+      }
+      const header = /^---\n([\s\S]*?)\n---(?:\n|$)/.exec(read(file));
+      if (!header?.[1].split('\n').includes('name: ' + name)) errors.push('Unexpected skill name in ' + file);
+      errors.push(...checkLinks(root, [file]));
+    }
+  }
   for (const file of ['AGENTS.md', 'CLAUDE.md', '.github/copilot-instructions.md', ...skills.map(s => s[2])]) {
     if (!existsSync(join(root, file))) errors.push('Missing ' + file);
   }
@@ -113,6 +125,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.error(errors.join('\n'));
     process.exitCode = 1;
   } else {
-    console.log('Setup OK (' + skills.length + ' skills, ' + Object.keys(roles).length + ' roles).');
+    console.log('Setup OK (' + (skills.length + packagedSkills.length) + ' skills, ' + Object.keys(roles).length + ' roles).');
   }
 }

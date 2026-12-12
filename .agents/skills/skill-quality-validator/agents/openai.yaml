@@ -1,0 +1,6 @@
+interface:
+  display_name: "Skill Quality Validator"
+  short_description: "Audit Codex skills against nine quality criteria"
+  default_prompt: "Use $skill-quality-validator to audit the specified skill and report evidence-based findings."
+policy:
+  allow_implicit_invocation: true

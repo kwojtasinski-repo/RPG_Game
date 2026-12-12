@@ -25,4 +25,16 @@ Commit the generated files with the catalog change so a fresh clone has the nati
 
 Each tool has native role definitions. The generated definitions point to the same [implementation](implement.md) and [final review](validate.md) procedures. Path-specific rules load through Claude Code and Copilot adapters. Codex starts at the area table linked from AGENTS.md.
 
+## Auditing a skill
+
+All three tools expose `skill-quality-validator` for a read-only audit against nine criteria. Each package includes its own rubric, scoring policy, report template and example targets. Edit the native package directly when updating a validator. The generator checks its entry point and local links.
+
+| Tool | Example invocation from the repository root | Package |
+|---|---|---|
+| GitHub Copilot | `Use skill-quality-validator --skill .agents/skills/plan-phase/SKILL.md --detail summary` | [Copilot validator](../.github/skills/skill-quality-validator/SKILL.md) |
+| Codex | `$skill-quality-validator --skill plan-phase --detail summary` | [Codex validator](../.agents/skills/skill-quality-validator/SKILL.md) |
+| Claude Code | `/skill-quality-validator --skill plan-phase --detail summary` | [Claude Code validator](../.claude/skills/skill-quality-validator/SKILL.md) |
+
+Use an explicit path in Copilot for the shared RPG skills under `.agents/skills`. The Copilot validator searches `.github/skills` when resolving project targets by name.
+
 Open the repo as the project root and review the project's hooks in the client's trust settings if prompted. The stop hook checks setup changes and links in edited documentation. The activity and plan watchers provide progress independently of the final review.

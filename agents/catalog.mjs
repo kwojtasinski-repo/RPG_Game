@@ -38,3 +38,9 @@ export const skills = [
 ];
 
 export const roles = { implementer: 'implement-phase', 'final-validator': 'validate-phase' };
+
+// Each variant owns its runtime instructions and resources in the native directory.
+export const packagedSkills = [{
+  name: 'skill-quality-validator',
+  roots: ['.github/skills', '.agents/skills', '.claude/skills'],
+}];
