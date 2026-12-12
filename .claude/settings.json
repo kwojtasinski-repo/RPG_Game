@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const fs=require('fs'),p=require('path');let d=process.cwd();while(!fs.existsSync(p.join(d,'agents/hooks/on-stop.mjs'))&&p.dirname(d)!==d)d=p.dirname(d);import(require('url').pathToFileURL(p.join(d,'agents/hooks/on-stop.mjs')).href).then(m=>m.run(),()=>process.exit(0))\"",
+            "timeout": 10
+          },
+          {"type": "command", "command": "node -e \"const fs=require('fs'),p=require('path');let d=process.cwd();while(!fs.existsSync(p.join(d,'agents/tools/require-watcher.mjs'))&&p.dirname(d)!==d)d=p.dirname(d);import(require('url').pathToFileURL(p.join(d,'agents/tools/require-watcher.mjs')).href).then(m=>m.main(),()=>process.exit(0))\"", "timeout": 10}
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Agent|SendMessage|Edit|Write",
+        "hooks": [
+          {"type": "command", "command": "node -e \"const fs=require('fs'),p=require('path');let d=process.cwd();while(!fs.existsSync(p.join(d,'agents/tools/require-watcher.mjs'))&&p.dirname(d)!==d)d=p.dirname(d);import(require('url').pathToFileURL(p.join(d,'agents/tools/require-watcher.mjs')).href).then(m=>m.main(),()=>process.exit(0))\"", "timeout": 10}
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const fs=require('fs'),p=require('path');let d=process.cwd();while(!fs.existsSync(p.join(d,'agents/tools/watch-progress-hook.mjs'))&&p.dirname(d)!==d)d=p.dirname(d);import(require('url').pathToFileURL(p.join(d,'agents/tools/watch-progress-hook.mjs')).href).then(m=>m.main('claude'),()=>process.exit(0))\"",
+            "timeout": 10,
+            "statusMessage": "Checking plan progress"
+          },
+          {"type": "command", "command": "node -e \"const fs=require('fs'),p=require('path');let d=process.cwd();while(!fs.existsSync(p.join(d,'agents/tools/require-watcher.mjs'))&&p.dirname(d)!==d)d=p.dirname(d);import(require('url').pathToFileURL(p.join(d,'agents/tools/require-watcher.mjs')).href).then(m=>m.main(),()=>process.exit(0))\"", "timeout": 10}
+        ]
+      }
+    ]
+  }
+}

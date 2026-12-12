@@ -1,0 +1,53 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node agents/tools/require-watcher.mjs codex",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node agents/tools/require-watcher.mjs codex",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|apply_patch|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const fs=require('fs'),p=require('path');let d=process.cwd();while(!fs.existsSync(p.join(d,'agents/tools/watch-progress-hook.mjs'))&&p.dirname(d)!==d)d=p.dirname(d);import(require('url').pathToFileURL(p.join(d,'agents/tools/watch-progress-hook.mjs')).href).then(m=>m.main('codex'),()=>process.exit(0))\"",
+            "statusMessage": "Checking plan progress",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node agents/tools/require-watcher.mjs codex",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node -e \"const fs=require('fs'),p=require('path');let d=process.cwd();while(!fs.existsSync(p.join(d,'agents/hooks/on-stop.mjs'))&&p.dirname(d)!==d)d=p.dirname(d);import(require('url').pathToFileURL(p.join(d,'agents/hooks/on-stop.mjs')).href).then(m=>m.run(),()=>process.exit(0))\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

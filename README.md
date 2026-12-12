@@ -3,6 +3,8 @@
 
 The web application grew out of the console game described below. Start with the [documentation index](docs/README.md) for its architecture, domain model and patterns.
 
+For development with Codex, Claude Code or GitHub Copilot, start with the [shared working instructions](AGENTS.md).
+
 ## Table of contents
 * [General info](#general-info)
 * [Technologies](#technologies)

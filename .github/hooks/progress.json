@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "hooks": {
+    "postToolUse": [
+      {
+        "type": "command",
+        "command": "node -e \"const fs=require('fs'),p=require('path');let d=process.cwd();while(!fs.existsSync(p.join(d,'agents/tools/watch-progress-hook.mjs'))&&p.dirname(d)!==d)d=p.dirname(d);import(require('url').pathToFileURL(p.join(d,'agents/tools/watch-progress-hook.mjs')).href).then(m=>m.main('copilot'),()=>process.exit(0))\"",
+        "bash": "node -e \"const fs=require('fs'),p=require('path');let d=process.cwd();while(!fs.existsSync(p.join(d,'agents/tools/watch-progress-hook.mjs'))&&p.dirname(d)!==d)d=p.dirname(d);import(require('url').pathToFileURL(p.join(d,'agents/tools/watch-progress-hook.mjs')).href).then(m=>m.main('copilot'),()=>process.exit(0))\"",
+        "powershell": "node -e \"const fs=require('fs'),p=require('path');let d=process.cwd();while(!fs.existsSync(p.join(d,'agents/tools/watch-progress-hook.mjs'))&&p.dirname(d)!==d)d=p.dirname(d);import(require('url').pathToFileURL(p.join(d,'agents/tools/watch-progress-hook.mjs')).href).then(m=>m.main('copilot'),()=>process.exit(0))\"",
+        "timeoutSec": 10,
+        "timeout": 10
+      }
+    ]
+  }
+}

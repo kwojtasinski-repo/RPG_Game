@@ -10,6 +10,11 @@
 *.userosscache
 *.sln.docstates
 *.json
+!/.claude/settings.json
+!/.codex/hooks.json
+!/.github/hooks/copilot-supervision.json
+!/.github/hooks/on-stop.json
+!/.github/hooks/progress.json
 *.config
 *.doc
 *.docx

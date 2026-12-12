@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      { "type": "command", "command": "node agents/tools/copilot-supervision.mjs sessionStart", "timeoutSec": 10 }
+    ],
+    "preToolUse": [
+      { "type": "command", "command": "node agents/tools/copilot-supervision.mjs preToolUse", "timeoutSec": 10 }
+    ],
+    "postToolUse": [
+      { "type": "command", "command": "node agents/tools/copilot-supervision.mjs postToolUse", "timeoutSec": 10 }
+    ],
+    "postToolUseFailure": [
+      { "type": "command", "command": "node agents/tools/copilot-supervision.mjs postToolUseFailure", "timeoutSec": 10 }
+    ],
+    "subagentStart": [
+      { "type": "command", "command": "node agents/tools/copilot-supervision.mjs subagentStart", "timeoutSec": 10 }
+    ],
+    "subagentStop": [
+      { "type": "command", "command": "node agents/tools/copilot-supervision.mjs subagentStop", "timeoutSec": 10 }
+    ],
+    "agentStop": [
+      { "type": "command", "command": "node agents/tools/copilot-supervision.mjs agentStop", "timeoutSec": 10 }
+    ],
+    "sessionEnd": [
+      { "type": "command", "command": "node agents/tools/copilot-supervision.mjs sessionEnd", "timeoutSec": 10 }
+    ]
+  }
+}
